@@ -31,6 +31,7 @@ func TestAlternatingProfit(t *testing.T) {
 		}
 	}
 }
+
 func TestDeterministicChoices(t *testing.T) {
 	market := make([]outcome, 10)
 	for i := range market {
@@ -47,6 +48,7 @@ func TestDeterministicChoices(t *testing.T) {
 		}
 	}
 }
+
 func TestMarketBoundary(t *testing.T) {
 	p := Params{Scenario: "shift", Steps: 5}
 	market := make([]outcome, 5)
@@ -60,6 +62,7 @@ func TestMarketBoundary(t *testing.T) {
 		t.Fatal("threshold must be strict")
 	}
 }
+
 func TestExplorationAndTies(t *testing.T) {
 	h := history{}
 	rng := &sequence{values: []float64{.99, .75, .99, .25}}
@@ -74,6 +77,7 @@ func TestExplorationAndTies(t *testing.T) {
 		t.Fatal(h, rng.n)
 	}
 }
+
 func TestReproducibility(t *testing.T) {
 	for _, p := range []Params{{"stable", 2, 1, 0}, {"shift", 2000, 0, 2147483647}, {"shift", 501, .1, 42}} {
 		a, err := Experiment(p)
@@ -92,6 +96,7 @@ func TestReproducibility(t *testing.T) {
 		}
 	}
 }
+
 func TestParameterBounds(t *testing.T) {
 	valid := Params{"stable", 2, 0, 0}
 	for name, edit := range map[string]func(*Params){

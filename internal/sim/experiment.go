@@ -63,11 +63,11 @@ func Experiment(p Params) (Result, error) {
 func experiment(p Params, order [2]string) Result {
 	result := Result{Runs: Runs, ChangeStep: changeStep(p), Strategies: make(map[string]Metrics, 2)}
 	series := [2]accumulator{newAccumulator(p.Steps), newAccumulator(p.Steps)}
+	market := make([]outcome, p.Steps)
+	curve := make([]int, p.Steps)
 	for run := 0; run < Runs; run++ {
-		market := make([]outcome, p.Steps)
 		fillMarket(market, result.ChangeStep, stream(p.Seed, run, environmentStream))
 		for i, name := range order {
-			curve := make([]int, p.Steps)
 			simulate(curve, market, name, p.Epsilon, stream(p.Seed, run, decisionStream))
 			series[i].add(curve)
 		}

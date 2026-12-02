@@ -1,0 +1,6 @@
+/*.db
+/*.db-*
+/cpu.out
+/sim.test
+/server
+/bench-*.txt

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{if .Report}}Отчёт эксперимента{{else if .Error}}Ошибка{{else}}Сравнение промоакций{{end}} · BanditLab</title>
+<link rel="stylesheet" href="/static/style.css"><script defer src="/static/chart.js"></script>
+</head><body>
+<header><nav class="shell"><a class="brand" href="/" aria-label="BanditLab — к форме"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i>Bandit<span>Lab</span></a><span class="nav-label">Лаборатория решений</span><a class="new" href="/">Новый эксперимент <span aria-hidden="true">↗</span></a></nav></header>
+<main class="shell">
+{{if .Error}}<h1>{{.Error}}</h1><a href="/">Открыть форму эксперимента</a>
+{{else if .Report}}
+<div class="intro"><div class="overline"><span class="dot"></span> Сохранённый отчёт</div><h1>{{if eq .Report.Scenario "shift"}}Смена рынка{{else}}Стабильный рынок{{end}}</h1><div class="subtitle">Данные смоделированы <span>·</span> <time id="created" datetime="{{.Report.CreatedAt.Format "2006-01-02T15:04:05Z07:00"}}">{{.Report.CreatedAt.Format "02.01.2006 15:04"}} UTC</time></div></div>
+<section class="panel plot"><div class="section-head"><div class="overline">Динамика эксперимента</div><h2>Накопленная прибыль</h2></div>
+<div class="legend"><span><i class="line alt"></i>Чередование</span><span><i class="line eps"></i>ε-greedy</span></div>
+<figure><div class="chart-wrap"><canvas id="chart" role="img" aria-label="График средней накопленной прибыли двух стратегий по шагам"></canvas><output id="tooltip" hidden></output></div><figcaption>Среднее по {{.Report.Runs}} прогонам, условные рубли.{{if .Report.ChangeStep}} Смена рынка перед показом {{.Report.ChangeStep}}.{{end}}</figcaption></figure></section>
+<div class="report-grid"><section class="panel"><div class="overline">Итоговые метрики</div><h2>Доход и риск</h2><table><thead><tr><th>Стратегия</th><th>Средний итог</th><th>Худшие 5%¹</th></tr></thead><tbody>
+{{range $key,$m := .Report.Strategies}}<tr><th><i class="key {{$key}}"></i>{{if eq $key "alternating"}}Чередование{{else}}ε-greedy{{end}}</th><td data-num="{{$m.MeanFinal}}">{{printf "%.2f" $m.MeanFinal}}</td><td data-num="{{$m.Worst5Mean}}">{{printf "%.2f" $m.Worst5Mean}}</td></tr>{{end}}</tbody></table><p class="note">¹ Средний итог пяти наименее прибыльных прогонов каждой стратегии.</p></section>
+<section class="panel"><div class="overline">Воспроизводимость</div><h2>Параметры</h2><dl class="params"><dt>Сценарий</dt><dd>{{.Report.Scenario}}</dd><dt>Показы</dt><dd>{{.Report.Steps}}</dd><dt>ε</dt><dd>{{.Report.Epsilon}}</dd><dt>Seed</dt><dd>{{.Report.Seed}}</dd><dt>Прогоны</dt><dd>{{.Report.Runs}}</dd><dt>Модель</dt><dd>{{.Report.ModelVersion}}</dd></dl>
+{{if eq .Version .Report.ModelVersion}}<button id="repeat" class="primary">Повторить <span aria-hidden="true">↗</span></button>{{else}}<p>Для повтора нужна модель {{.Report.ModelVersion}}.</p>{{end}}<p id="error" role="alert" hidden></p></section></div>
+<script type="application/json" id="report">{{.Report}}</script>
+{{else}}
+<div class="intro"><div class="overline"><span class="dot"></span> Эксперимент с двумя стратегиями</div><h1>Сравнение промоакций</h1><p class="subtitle">Как меняются прибыль и риск при разных правилах показа?</p></div>
+<div class="form-grid"><section class="panel form-panel"><div class="overline">Настройка эксперимента</div><h2>Параметры запуска</h2><form id="form">
+<label for="scenario">Сценарий рынка</label><select name="scenario" id="scenario"><option value="shift">Смена рынка</option><option value="stable">Стабильный рынок</option></select>
+<label for="steps">Количество показов</label><input id="steps" name="steps" type="number" min="2" max="2000" step="1" value="500" required>
+<div class="field-pair"><div><label for="epsilon">Исследование (ε)</label><input id="epsilon" name="epsilon" type="number" min="0" max="1" step="any" value="0.1" required></div><div><label for="seed">Seed генератора</label><input id="seed" name="seed" type="number" min="0" max="2147483647" step="1" value="42" required></div></div>
+<p class="hint">Одинаковый seed и параметры воспроизводят результат.</p>
+<button class="primary" type="submit">Запустить эксперимент <span aria-hidden="true">→</span></button><p id="error" role="alert" hidden></p></form></section>
+<section class="panel market"><div class="overline">Модель {{.Version}}</div><h2>Условия рынка</h2>
+<p>Один посетитель видит одну акцию. У стратегий общие возможные исходы на каждом шаге.</p>
+<div class="promo"><span class="promo-tag">A</span><div><h3>Постоянная прибыль</h3><span>Каждый показ приносит +5.</span></div></div>
+<div class="promo"><span class="promo-tag b">B</span><div><h3>Переменная прибыль</h3><span>Успех приносит +8, неудача — −40.</span></div></div>
+<h3 class="micro">Вероятность успеха B</h3><div class="prob"><span id="phase1">До смены</span><div class="track"><i style="width:95%"></i></div><b>95%</b></div><div class="prob" id="phase2"><span>После смены</span><div class="track"><i style="width:80%"></i></div><b>80%</b></div>
+<p class="note">100 прогонов на стратегию · Условные рубли</p></section></div>
+<p class="disclosure"><span class="dot"></span> Данные смоделированы</p>
+{{end}}</main></body></html>
